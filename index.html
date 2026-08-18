@@ -32,7 +32,7 @@
             margin: 0;
             padding: 0;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            transition: background-color 0.3s ease, color 0.3s ease;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
         body {
@@ -77,9 +77,10 @@
 
         .card {
             padding: 30px;
+            background: var(--bg-card);
+            color: var(--text-color);
         }
 
-        /* TULISAN KAPLING DI TENGAH ATAS */
         .brand-header {
             text-align: center;
             margin-bottom: 25px;
@@ -112,8 +113,7 @@
             color: var(--text-color);
         }
 
-        h2 {
-            margin-bottom: 20px;
+        h2, h3 {
             color: var(--text-color);
         }
 
@@ -190,7 +190,6 @@
             margin-top: 3px;
         }
 
-        /* Header User */
         .header-user {
             display: flex;
             align-items: center;
@@ -206,11 +205,6 @@
             gap: 15px;
         }
 
-        .avatar-container {
-            position: relative;
-            display: inline-block;
-        }
-
         .avatar {
             width: 55px;
             height: 55px;
@@ -220,11 +214,6 @@
             background-color: #ddd;
             display: block;
             cursor: pointer;
-            transition: transform 0.2s;
-        }
-
-        .avatar:hover {
-            transform: scale(1.05);
         }
 
         .btn-change-photo {
@@ -238,21 +227,12 @@
             cursor: pointer;
         }
 
-        .btn-change-photo:hover {
-            background-color: #1abc9c;
-        }
-
         .btn-logout {
             padding: 8px 15px;
             background-color: #e74c3c;
             font-size: 12px;
         }
 
-        .btn-logout:hover {
-            background-color: #c0392b;
-        }
-
-        /* Dashboard Styles */
         .dashboard-grid {
             display: grid;
             grid-template-columns: 1fr 2fr;
@@ -294,10 +274,6 @@
             white-space: nowrap;
         }
 
-        .btn-delete-year:hover {
-            background-color: #c0392b;
-        }
-
         .gallery-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -313,7 +289,6 @@
             padding: 10px;
             background: var(--bg-card);
             box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            position: relative;
         }
 
         .proof-card img {
@@ -323,11 +298,6 @@
             border-radius: 6px;
             margin-bottom: 10px;
             cursor: pointer;
-            transition: opacity 0.2s;
-        }
-
-        .proof-card img:hover {
-            opacity: 0.85;
         }
 
         .proof-details {
@@ -350,18 +320,12 @@
             cursor: pointer;
         }
 
-        .btn-delete:hover {
-            color: #c0392b;
-            background: transparent;
-        }
-
         .amount {
             color: #27ae60;
             font-weight: bold;
             font-size: 14px;
         }
 
-        /* Modal Styles */
         .modal-overlay {
             position: fixed;
             top: 0;
@@ -396,19 +360,10 @@
             background-color: #7f8c8d;
         }
 
-        .btn-cancel:hover {
-            background-color: #95a5a6;
-        }
-
         .btn-download {
             background-color: #27ae60;
         }
 
-        .btn-download:hover {
-            background-color: #219150;
-        }
-
-        /* Lightbox Preview Modal */
         .lightbox-content {
             background: var(--bg-card);
             padding: 15px;
@@ -448,9 +403,8 @@
 
 <div class="container">
 
-    <!-- 1. AUTH FORM (LOGIN & REGISTER) -->
+    <!-- 1. AUTH FORM -->
     <div id="authSection" class="card">
-        <!-- TULISAN KAPLING DI TENGAH ATAS -->
         <div class="brand-header">
             <h1 class="brand-title">KAPLING</h1>
             <p class="brand-subtitle">Sistem Manajemen Pembayaran Kos</p>
@@ -504,10 +458,10 @@
         <div class="header-user">
             <div class="user-info">
                 <div class="avatar-container">
-                    <img id="userAvatar" src="" alt="Avatar" class="avatar" title="Klik untuk memperbesar foto" onclick="openLightbox(this.src, 'Foto Profil', false)">
+                    <img id="userAvatar" src="" alt="Avatar" class="avatar" title="Klik untuk memperbesar foto" onclick="openLightbox(this.src, 'Foto Profil')">
                 </div>
                 <div>
-                    <h3 id="userNameDisplay" style="font-size: 16px;">Nama User</h3>
+                    <h3 id="userNameDisplay" style="font-size: 16px; color: #ffffff;">Nama User</h3>
                     <button class="btn-change-photo" onclick="openPhotoModal()">📷 Ganti Foto</button>
                 </div>
             </div>
@@ -583,7 +537,7 @@
     </div>
 </div>
 
-<!-- MODAL LIGHTBOX PRATINJAU GAMBAR & DOWNLOAD -->
+<!-- MODAL LIGHTBOX -->
 <div id="lightboxModal" class="modal-overlay hidden" onclick="closeLightbox()">
     <div class="lightbox-content" onclick="event.stopPropagation()">
         <h4 id="lightboxTitle" class="lightbox-title">Pratinjau Gambar</h4>
@@ -597,24 +551,43 @@
     </div>
 </div>
 
-<script>
+<!-- FIREBASE SDK v9 (CLOUD FIRESTORE) -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, collection, addDoc, onSnapshot, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+
+    // KREDENSIAL FIREBASE PROYEK ANDA
+    const firebaseConfig = {
+        apiKey: "AIzaSyAZ-vORV2wTZ5URMfbpA-5hLk2HmAxxG3M",
+        authDomain: "kapling-13dbf.firebaseapp.com",
+        projectId: "kapling-13dbf",
+        storageBucket: "kapling-13dbf.firebasestorage.app",
+        messagingSenderId: "436584773141",
+        appId: "1:436584773141:web:5295f98083b3960baf001c",
+        measurementId: "G-LQN2BP9QH0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
     let isRegistering = false;
     let currentUser = null;
     let proofsData = [];
+    let unsubscribeProofs = null;
 
-    function initTheme() {
+    window.initTheme = function() {
         const savedTheme = localStorage.getItem('app_theme') || 'light';
         document.documentElement.setAttribute('data-theme', savedTheme);
         updateThemeUI(savedTheme);
-    }
+    };
 
-    function toggleTheme() {
+    window.toggleTheme = function() {
         const currentTheme = document.documentElement.getAttribute('data-theme');
         const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', newTheme);
         localStorage.setItem('app_theme', newTheme);
         updateThemeUI(newTheme);
-    }
+    };
 
     function updateThemeUI(theme) {
         document.getElementById('themeIcon').innerText = theme === 'dark' ? '☀️' : '🌙';
@@ -622,6 +595,92 @@
     }
 
     initTheme();
+
+    function showError(msg) {
+        const errDiv = document.getElementById('errorMessage');
+        errDiv.innerText = msg;
+        errDiv.style.display = 'block';
+    }
+
+    function hideError() {
+        document.getElementById('errorMessage').style.display = 'none';
+    }
+
+    window.toggleAuth = function(e) {
+        if(e) e.preventDefault();
+        hideError();
+        isRegistering = !isRegistering;
+        
+        document.getElementById('authTitle').innerText = isRegistering ? 'Daftar Akun Baru' : 'Login Akun';
+        document.getElementById('authBtn').innerText = isRegistering ? 'Daftar' : 'Masuk';
+        document.getElementById('toggleText').innerText = isRegistering ? 'Sudah punya akun?' : 'Belum punya akun?';
+        document.getElementById('toggleBtn').innerText = isRegistering ? 'Login di sini' : 'Daftar sekarang';
+
+        const displayHint = isRegistering ? 'block' : 'none';
+        document.getElementById('idHint').style.display = displayHint;
+        document.getElementById('pwHint').style.display = displayHint;
+
+        document.getElementById('authForm').reset();
+    };
+
+    // PROCESS AUTHENTICATION VIA FIRESTORE DATABASE
+    window.handleAuth = async function(e) {
+        e.preventDefault();
+        hideError();
+
+        const usernameInput = document.getElementById('username').value.trim();
+        const usernameKey = usernameInput.toLowerCase();
+        const password = document.getElementById('password').value;
+
+        if (usernameKey.length < 5) {
+            showError('User ID minimal harus 5 karakter!');
+            return;
+        }
+        if (password.length < 4) {
+            showError('Password minimal harus 4 karakter!');
+            return;
+        }
+
+        try {
+            const userRef = doc(db, "accounts", usernameKey);
+            const userDoc = await getDoc(userRef);
+
+            if (isRegistering) {
+                if (userDoc.exists()) {
+                    showError('User ID sudah terdaftar! Gunakan User ID lain.');
+                    return;
+                }
+                const newAccount = {
+                    username: usernameInput,
+                    password: password,
+                    profile: null
+                };
+                await setDoc(userRef, newAccount);
+                alert("Pendaftaran berhasil! Silakan login.");
+                toggleAuth();
+            } else {
+                if (!userDoc.exists()) {
+                    showError('User ID belum terdaftar!');
+                    return;
+                }
+                if (userDoc.data().password !== password) {
+                    showError('Password salah!');
+                    return;
+                }
+
+                currentUser = { id: usernameKey, ...userDoc.data() };
+                document.getElementById('authSection').classList.add('hidden');
+
+                if (currentUser.profile) {
+                    loadDashboard();
+                } else {
+                    document.getElementById('profileSection').classList.remove('hidden');
+                }
+            }
+        } catch (err) {
+            showError('Gagal menghubungkan ke database: ' + err.message);
+        }
+    };
 
     function compressImage(file, maxWidth, maxHeight, callback) {
         const reader = new FileReader();
@@ -648,184 +707,68 @@
                 canvas.height = height;
                 const ctx = canvas.getContext('2d');
                 ctx.drawImage(img, 0, 0, width, height);
-
-                const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-                callback(dataUrl);
+                callback(canvas.toDataURL('image/jpeg', 0.7));
             };
             img.src = e.target.result;
         };
         reader.readAsDataURL(file);
     }
 
-    function getUsers() {
-        return JSON.parse(localStorage.getItem('registered_users') || '{}');
-    }
-
-    function showError(msg) {
-        const errDiv = document.getElementById('errorMessage');
-        errDiv.innerText = msg;
-        errDiv.style.display = 'block';
-    }
-
-    function hideError() {
-        document.getElementById('errorMessage').style.display = 'none';
-    }
-
-    function toggleAuth(e) {
-        e.preventDefault();
-        hideError();
-        isRegistering = !isRegistering;
-        
-        document.getElementById('authTitle').innerText = isRegistering ? 'Daftar Akun Baru' : 'Login Akun';
-        document.getElementById('authBtn').innerText = isRegistering ? 'Daftar' : 'Masuk';
-        document.getElementById('toggleText').innerText = isRegistering ? 'Sudah punya akun?' : 'Belum punya akun?';
-        document.getElementById('toggleBtn').innerText = isRegistering ? 'Login di sini' : 'Daftar sekarang';
-        
-        const displayHint = isRegistering ? 'block' : 'none';
-        document.getElementById('idHint').style.display = displayHint;
-        document.getElementById('pwHint').style.display = displayHint;
-
-        document.getElementById('authForm').reset();
-    }
-
-    function handleAuth(e) {
-        e.preventDefault();
-        hideError();
-
-        const username = document.getElementById('username').value.trim();
-        const password = document.getElementById('password').value;
-        const users = getUsers();
-
-        if (isRegistering) {
-            if (username.length < 5) {
-                showError('User ID minimal harus 5 karakter!');
-                return;
-            }
-            if (password.length < 4) {
-                showError('Password minimal harus 4 karakter!');
-                return;
-            }
-            if (users[username]) {
-                showError('User ID sudah terdaftar! Gunakan User ID lain.');
-                return;
-            }
-
-            users[username] = { password: password, profile: null };
-            localStorage.setItem('registered_users', JSON.stringify(users));
-
-            alert('Pendaftaran berhasil! Silakan login.');
-            toggleAuth(e);
-        } else {
-            if (!users[username]) {
-                showError('User ID belum terdaftar!');
-                return;
-            }
-            if (users[username].password !== password) {
-                showError('Password salah!');
-                return;
-            }
-
-            currentUser = { username: username, ...users[username] };
-            document.getElementById('authSection').classList.add('hidden');
-
-            if (currentUser.profile) {
-                loadDashboard();
-            } else {
-                document.getElementById('profileSection').classList.remove('hidden');
-            }
-        }
-    }
-
-    function saveProfile(e) {
+    window.saveProfile = function(e) {
         e.preventDefault();
         const name = document.getElementById('profileName').value;
         const photoFile = document.getElementById('profilePhoto').files[0];
 
         if (photoFile) {
-            compressImage(photoFile, 500, 500, function(compressedBase64) {
-                const profileData = {
-                    name: name,
-                    photo: compressedBase64
-                };
-
-                const users = getUsers();
-                users[currentUser.username].profile = profileData;
-                
-                try {
-                    localStorage.setItem('registered_users', JSON.stringify(users));
-                } catch (err) {
-                    alert('Gagal menyimpan foto: Memori lokal browser penuh.');
-                    return;
-                }
-
+            compressImage(photoFile, 300, 300, async function(compressedBase64) {
+                const profileData = { name: name, photo: compressedBase64 };
+                await updateDoc(doc(db, "accounts", currentUser.id), { profile: profileData });
                 currentUser.profile = profileData;
                 document.getElementById('profileSection').classList.add('hidden');
                 loadDashboard();
             });
         }
-    }
-
-    function openLightbox(imgSrc, titleText, isProof = true) {
-        document.getElementById('lightboxImage').src = imgSrc;
-        document.getElementById('lightboxTitle').innerText = titleText || 'Bukti Transfer';
-        
-        const downloadLink = document.getElementById('downloadBtn');
-        downloadLink.href = imgSrc;
-        downloadLink.download = (titleText || 'bukti_transfer').replace(/[^a-z0-9]/gi, '_').toLowerCase() + '.jpg';
-        
-        document.getElementById('lightboxModal').classList.remove('hidden');
-    }
-
-    function closeLightbox() {
-        document.getElementById('lightboxModal').classList.add('hidden');
-        document.getElementById('lightboxImage').src = '';
-    }
-
-    function openPhotoModal() {
-        document.getElementById('photoModal').classList.remove('hidden');
-    }
-
-    function closePhotoModal() {
-        document.getElementById('photoModal').classList.add('hidden');
-        document.getElementById('newProfilePhoto').value = '';
-    }
-
-    function updateProfilePhoto(e) {
-        e.preventDefault();
-        const photoFile = document.getElementById('newProfilePhoto').files[0];
-
-        if (photoFile) {
-            compressImage(photoFile, 500, 500, function(compressedBase64) {
-                currentUser.profile.photo = compressedBase64;
-
-                const users = getUsers();
-                users[currentUser.username].profile.photo = compressedBase64;
-
-                try {
-                    localStorage.setItem('registered_users', JSON.stringify(users));
-                } catch (err) {
-                    alert('Gagal memperbarui foto: Memori lokal browser penuh.');
-                    return;
-                }
-
-                document.getElementById('userAvatar').src = compressedBase64;
-                closePhotoModal();
-            });
-        }
-    }
+    };
 
     function loadDashboard() {
         document.getElementById('userNameDisplay').innerText = currentUser.profile.name;
         document.getElementById('userAvatar').src = currentUser.profile.photo;
 
-        proofsData = JSON.parse(localStorage.getItem('proofs_' + currentUser.username) || '[]');
-        renderProofs(proofsData);
-        updateYearOptions();
+        const q = query(collection(db, "proofs"), where("userId", "==", currentUser.id));
+        
+        if (unsubscribeProofs) unsubscribeProofs();
+
+        unsubscribeProofs = onSnapshot(q, (snapshot) => {
+            proofsData = [];
+            snapshot.forEach((docSnap) => {
+                proofsData.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            proofsData.sort((a, b) => b.createdAt - a.createdAt);
+            renderProofs(proofsData);
+            updateYearOptions();
+        });
 
         document.getElementById('dashboardSection').classList.remove('hidden');
     }
 
-    function saveProof(e) {
+    window.openPhotoModal = function() { document.getElementById('photoModal').classList.remove('hidden'); };
+    window.closePhotoModal = function() { document.getElementById('photoModal').classList.add('hidden'); };
+
+    window.updateProfilePhoto = function(e) {
+        e.preventDefault();
+        const photoFile = document.getElementById('newProfilePhoto').files[0];
+
+        if (photoFile) {
+            compressImage(photoFile, 300, 300, async function(compressedBase64) {
+                currentUser.profile.photo = compressedBase64;
+                await updateDoc(doc(db, "accounts", currentUser.id), { "profile.photo": compressedBase64 });
+                document.getElementById('userAvatar').src = compressedBase64;
+                closePhotoModal();
+            });
+        }
+    };
+
+    window.saveProof = function(e) {
         e.preventDefault();
         const payerName = document.getElementById('payerName').value;
         const payAmount = document.getElementById('payAmount').value;
@@ -833,39 +776,46 @@
         const imageFile = document.getElementById('proofImage').files[0];
 
         if (imageFile) {
-            compressImage(imageFile, 1000, 1000, function(compressedBase64) {
-                const proofObj = {
-                    id: Date.now(),
+            compressImage(imageFile, 800, 800, async function(compressedBase64) {
+                await addDoc(collection(db, "proofs"), {
+                    userId: currentUser.id,
                     name: payerName,
                     amount: parseInt(payAmount).toLocaleString('id-ID'),
                     date: payDate,
-                    imgSrc: compressedBase64
-                };
-
-                proofsData.unshift(proofObj);
-                
-                try {
-                    localStorage.setItem('proofs_' + currentUser.username, JSON.stringify(proofsData));
-                } catch (err) {
-                    alert('Memori penyimpanan lokal penuh. Hapus beberapa bukti pembayaran lama.');
-                    return;
-                }
-
-                renderProofs(proofsData);
-                updateYearOptions();
+                    imgSrc: compressedBase64,
+                    createdAt: Date.now()
+                });
                 e.target.reset();
             });
         }
-    }
+    };
 
-    function deleteProof(id) {
+    window.deleteProof = async function(id) {
         if (confirm('Apakah Anda yakin ingin menghapus bukti pembayaran ini?')) {
-            proofsData = proofsData.filter(item => item.id !== id);
-            localStorage.setItem('proofs_' + currentUser.username, JSON.stringify(proofsData));
-            renderProofs(proofsData);
-            updateYearOptions();
+            await deleteDoc(doc(db, "proofs", id));
         }
-    }
+    };
+
+    window.deleteProofsByYear = async function() {
+        const selectedYear = document.getElementById('yearSelect').value;
+        if (!selectedYear) {
+            alert('Silakan pilih tahun terlebih dahulu.');
+            return;
+        }
+
+        const itemsToDelete = proofsData.filter(item => item.date.startsWith(selectedYear));
+        if (itemsToDelete.length === 0) {
+            alert('Tidak ada bukti pembayaran pada tahun ' + selectedYear);
+            return;
+        }
+
+        if (confirm(`Hapus ${itemsToDelete.length} bukti pembayaran pada tahun ${selectedYear}?`)) {
+            for (let item of itemsToDelete) {
+                await deleteDoc(doc(db, "proofs", item.id));
+            }
+            alert(`Bukti pembayaran tahun ${selectedYear} berhasil dihapus.`);
+        }
+    };
 
     function updateYearOptions() {
         const yearSelect = document.getElementById('yearSelect');
@@ -878,29 +828,6 @@
             opt.innerText = 'Tahun ' + year;
             yearSelect.appendChild(opt);
         });
-    }
-
-    function deleteProofsByYear() {
-        const selectedYear = document.getElementById('yearSelect').value;
-
-        if (!selectedYear) {
-            alert('Silakan pilih tahun terlebih dahulu.');
-            return;
-        }
-
-        const count = proofsData.filter(item => item.date.startsWith(selectedYear)).length;
-        if (count === 0) {
-            alert('Tidak ada bukti pembayaran pada tahun ' + selectedYear);
-            return;
-        }
-
-        if (confirm(`Apakah Anda yakin ingin menghapus SEMUA (${count}) bukti pembayaran pada tahun ${selectedYear}?`)) {
-            proofsData = proofsData.filter(item => !item.date.startsWith(selectedYear));
-            localStorage.setItem('proofs_' + currentUser.username, JSON.stringify(proofsData));
-            renderProofs(proofsData);
-            updateYearOptions();
-            alert(`Semua bukti pembayaran tahun ${selectedYear} telah berhasil dihapus.`);
-        }
     }
 
     function renderProofs(data) {
@@ -916,11 +843,11 @@
             const card = document.createElement('div');
             card.className = 'proof-card';
             card.innerHTML = `
-                <img src="${item.imgSrc}" alt="Bukti Transfer" title="Klik untuk memperbesar gambar" onclick="openLightbox('${item.imgSrc}', 'Bukti Transfer - ${item.name}')">
+                <img src="${item.imgSrc}" alt="Bukti Transfer" onclick="openLightbox('${item.imgSrc}', 'Bukti Transfer - ${item.name}')">
                 <div class="proof-details">
                     <div class="proof-header-row">
                         <strong>${item.name}</strong>
-                        <button class="btn-delete" onclick="deleteProof(${item.id})" title="Hapus Bukti Pembayaran">🗑️</button>
+                        <button class="btn-delete" onclick="deleteProof('${item.id}')" title="Hapus Bukti">🗑️</button>
                     </div>
                     <div class="amount">Rp ${item.amount}</div>
                     <div style="color: var(--text-muted); font-size: 12px; margin-top: 4px;">📅 ${item.date}</div>
@@ -930,22 +857,39 @@
         });
     }
 
-    function filterProofs() {
+    window.filterProofs = function() {
         const query = document.getElementById('searchInput').value.toLowerCase();
         const filtered = proofsData.filter(item => 
             item.name.toLowerCase().includes(query) || 
             item.date.includes(query)
         );
         renderProofs(filtered);
-    }
+    };
 
-    function logout() {
+    window.openLightbox = function(imgSrc, titleText) {
+        document.getElementById('lightboxImage').src = imgSrc;
+        document.getElementById('lightboxTitle').innerText = titleText || 'Bukti Transfer';
+        const downloadLink = document.getElementById('downloadBtn');
+        downloadLink.href = imgSrc;
+        downloadLink.download = (titleText || 'bukti_transfer').replace(/[^a-z0-9]/gi, '_').toLowerCase() + '.jpg';
+        document.getElementById('lightboxModal').classList.remove('hidden');
+    };
+
+    window.closeLightbox = function() {
+        document.getElementById('lightboxModal').classList.add('hidden');
+        document.getElementById('lightboxImage').src = '';
+    };
+
+    window.logout = function() {
+        if (unsubscribeProofs) unsubscribeProofs();
         currentUser = null;
+        proofsData = [];
         document.getElementById('dashboardSection').classList.add('hidden');
+        document.getElementById('profileSection').classList.add('hidden');
         document.getElementById('authSection').classList.remove('hidden');
         document.getElementById('authForm').reset();
         hideError();
-    }
+    };
 </script>
 
 </body>
